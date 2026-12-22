@@ -1,0 +1,16 @@
+{
+ "name": "Emberwick ASCII quest",
+ "short_name": "Emberwick",
+ "description": "A 3D action RPG drawn entirely in text characters.",
+ "start_url": "./",
+ "display": "fullscreen",
+ "background_color": "#000000",
+ "theme_color": "#000000",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

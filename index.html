@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Emberwick ASCII quest</title>
+<meta name="description" content="A top-down 3D action RPG in the browser, drawn with text characters. Explore a village, forest and crypt, fight, level up and bring home a stolen ember.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Emberwick">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#efdfb8;--ink:#24180f;--coral:#ff7354;--night:#0a1113}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#000;color:var(--paper);font:500 15px/1.45 "JetBrains Mono",Consolas,monospace;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;text-align:left}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:-3px}
+#view{position:relative;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#log{position:absolute;left:16px;top:16px;max-width:min(46ch,58%);pointer-events:none}
+#log p{margin:0 0 4px;padding:2px 8px;background:#0a1113d9;width:fit-content}
+#mini{position:absolute;right:16px;top:16px;margin:0;padding:8px 10px;background:#0a1113d9;font:700 13px/1 "JetBrains Mono",Consolas,monospace;letter-spacing:2px;pointer-events:none;color:#7f9a93}
+#mini b{color:var(--coral)}#mini i{color:var(--paper);font-style:normal}
+#hint{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);padding:4px 12px;background:var(--paper);color:var(--ink);font-weight:700;pointer-events:none;text-align:center}
+#dlg{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--paper);color:var(--ink);padding:16px 20px 12px}
+#dlg h2{font:400 36px/1 "Jacquard 24","Old English Text MT",serif;margin:0 0 8px}
+#dlg p{margin:0 0 10px;white-space:pre-line}
+#dlg button{display:block;width:100%;padding:8px 10px;border-top:1px solid #24180f40;font-weight:700}
+#dlg button:hover:not(:disabled),#dlg button:focus{background:var(--ink);color:var(--paper);outline:0}
+#dlg button:disabled{opacity:.62;cursor:default}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(16px,5vw,56px);background:linear-gradient(#0a111300 25%,#0a1113e6)}
+#title h1{font:400 clamp(64px,13vw,136px)/.85 "Jacquard 24","Old English Text MT",serif;margin:0 0 12px}
+#title p{max-width:54ch;margin:0 0 16px}
+#title div{display:flex;flex-wrap:wrap;gap:12px}
+#title button{padding:10px 22px;font-weight:700;background:var(--coral);color:#24100a}
+#title button+button{background:var(--paper);color:var(--ink)}
+#hud{background:var(--paper);color:var(--ink);padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
+#bars{display:grid;white-space:pre;font-weight:700;line-height:1.35}
+#hp{color:#a3201a}#mp{color:#14578a}#xp{color:#5e4a12}
+#goal{flex:1 1 220px}#goal b{display:block}
+#menu{display:flex;flex-wrap:wrap;gap:0 20px}#menu button{text-decoration:underline;text-underline-offset:4px}
+#pad,#m-menu{display:none}
+[hidden]{display:none!important}
+/* phones and tablets: the game fills the screen, with status on top and controls under the thumbs */
+.touch{--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));--b:max(14px,env(safe-area-inset-bottom));--t:env(safe-area-inset-top,0px);position:fixed;inset:0;height:100dvh;display:block;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.touch #view{position:absolute;inset:var(--t) 0 0;touch-action:none}
+.touch #hud{color:var(--paper);background:#0a1113d9;position:absolute;left:var(--l);top:calc(var(--t) + 8px);width:fit-content;max-width:min(320px,calc(100% - var(--l) - var(--r) - 124px));padding:6px 10px;display:block;font-size:12px;line-height:1.35;pointer-events:none}
+.touch #hp{color:#ff7f6a}.touch #mp{color:#7cc0f5}.touch #xp{color:#e0c063}.touch #goal span{color:#b9ad8c}
+.touch #mini{right:var(--r);top:8px;font-size:11px;letter-spacing:1px;padding:6px 8px}.touch #hint{display:none}.touch #log{left:var(--l);top:var(--log,132px);max-width:calc(100% - var(--l) - var(--r) - 90px);font-size:13px}
+.touch #menu{display:contents}.touch #menu button:not(#m-menu){display:none}
+.touch #m-menu{display:block;position:fixed;right:var(--r);top:calc(var(--t) + var(--map,150px) + 6px);min-width:72px;text-align:center;background:var(--paper);color:var(--ink);font-weight:700;text-decoration:none!important;pointer-events:auto;touch-action:manipulation;font-size:14px}
+.touch #pad{display:block}
+.touch #pad button{position:absolute;width:74px;height:62px;padding:0;text-align:center;background:#0a1113c0;color:var(--paper);font-weight:700;border:2px solid #efdfb880;touch-action:none;font-size:14px;line-height:1.25;white-space:pre-line}
+.touch #pad button:active,.touch #pad .down{background:var(--paper);color:var(--ink)}
+.touch #pad .off{color:#8d8570}
+.touch #p-hit{right:var(--r);bottom:var(--b);width:98px!important;height:98px!important;color:var(--coral);border-color:var(--coral)!important;font-size:16px!important}
+.touch #p-roll{right:calc(var(--r) + 106px);bottom:var(--b)}
+.touch #p-fire{right:calc(var(--r) + 106px);bottom:calc(var(--b) + 70px)}
+.touch #p-pot{right:var(--r);bottom:calc(var(--b) + 106px);width:98px!important}
+.touch #p-use{right:var(--r);bottom:calc(var(--b) + 176px);width:auto!important;height:52px!important;padding:0 14px!important;color:var(--ink)!important;border:0!important;background:var(--paper)!important}
+.touch #dlg{width:min(620px,calc(100% - 16px));bottom:max(10px,env(safe-area-inset-bottom));max-height:calc(100% - 20px);padding:14px 16px 10px;touch-action:pan-y;overscroll-behavior:contain}
+.touch #dlg button{min-height:46px;touch-action:manipulation}.touch #title button{min-height:52px;touch-action:manipulation}
+.touch.talking #hud{display:none}
+@media(max-height:480px){.touch #p-pot{right:calc(var(--r) + 188px);bottom:var(--b);width:74px!important}.touch #p-use{right:calc(var(--r) + 106px);bottom:calc(var(--b) + 140px)}.touch #title{padding:14px 24px}.touch #title h1{font-size:72px}.touch #title p{font-size:13px;margin-bottom:8px}.touch #dlg p{margin-bottom:6px}.touch #dlg button{min-height:42px}}
+</style>
+</head>
+<body>
+<main id="view">
+<canvas id="c" aria-label="Game view, drawn in text characters"></canvas>
+<div id="log" role="log" aria-live="polite"></div>
+<pre id="mini" aria-hidden="true" hidden></pre>
+<div id="hint" hidden></div>
+<div id="pad" hidden><button id="p-use" hidden>Use</button><button id="p-pot">Potion</button><button id="p-roll">Roll</button><button id="p-fire">Fire</button><button id="p-hit">Attack</button></div>
+<section id="dlg" role="dialog" aria-labelledby="dn" hidden><h2 id="dn"></h2><p id="dt"></p><div id="dc"></div></section>
+<section id="title">
+<h1>Emberwick</h1>
+<p>The village hearth has gone cold. Something under the old crypt took its ember. Every wall, wolf and flame here is made of letters.</p>
+<div><button id="b-new">New game</button><button id="b-cont" hidden>Continue</button></div>
+</section>
+</main>
+<footer id="hud">
+<div id="bars"><span id="hp"></span><span id="mp"></span><span id="xp"></span></div>
+<div id="goal" aria-live="polite"></div>
+<div id="menu"><button id="m-menu">Menu</button><button id="m-char">Character</button><button id="m-help">Controls</button><button id="m-opt">Options</button></div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="render.js"></script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

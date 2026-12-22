@@ -1,7 +1,7 @@
 {
- "name": "Emberwick ASCII quest",
+ "name": "Emberwick ASCII roguelike",
  "short_name": "Emberwick",
- "description": "A 3D action RPG drawn entirely in text characters.",
+ "description": "A 3D roguelike drawn entirely in text characters.",
  "start_url": "./",
  "display": "fullscreen",
  "background_color": "#000000",

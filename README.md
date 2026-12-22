@@ -1,8 +1,8 @@
 # Emberwick
 
-A top-down 3D action RPG that runs in the browser and is drawn with text characters.
+A top-down 3D roguelike that runs in the browser and is drawn with text characters.
 
-The village hearth has gone cold, and something under the old crypt took its ember. Explore the village, forest and crypt, fight goblins, wolves and skeletons, trade, level up, and bring the ember home.
+The village hearth has gone cold, and its ember is nine floors down. The floors are generated fresh for every run, bosses wait on the third, sixth and ninth, and death ends the run. Pick from 24 relics and five weapons as you go, and spend the cinders you bring back on small lasting upgrades.
 
 **Play it: https://emberwick-sooty.vercel.app**
 
@@ -33,4 +33,5 @@ Then go to http://localhost:8000. three.js and the fonts load from a CDN, so you
 
 - `render.js`: lighting, textures and turning the scene into characters
 - `models.js`: characters, creatures and scenery, all built in code
-- `game.js`: maps, quest, combat, input and interface
+- `dungeon.js`: builds each floor from the run's seed
+- `game.js`: rules, relics, combat, input and interface

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Emberwick ASCII quest</title>
-<meta name="description" content="A top-down 3D action RPG in the browser, drawn with text characters. Explore a village, forest and crypt, fight, level up and bring home a stolen ember.">
+<title>Emberwick ASCII roguelike</title>
+<meta name="description" content="A top-down 3D roguelike in the browser, drawn with text characters. Nine floors that change every run, 24 relics, one life.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -79,8 +79,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <section id="dlg" role="dialog" aria-labelledby="dn" hidden><h2 id="dn"></h2><p id="dt"></p><div id="dc"></div></section>
 <section id="title">
 <h1>Emberwick</h1>
-<p>The village hearth has gone cold. Something under the old crypt took its ember. Every wall, wolf and flame here is made of letters.</p>
-<div><button id="b-new">New game</button><button id="b-cont" hidden>Continue</button></div>
+<p>The village hearth has gone cold, and its ember is nine floors down. The way changes every time. So will you. Every wall, wolf and flame here is made of letters.</p>
+<div><button id="b-new">New run</button><button id="b-cont" hidden>Continue run</button></div>
 </section>
 </main>
 <footer id="hud">
@@ -91,6 +91,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="render.js"></script>
 <script src="models.js"></script>
+<script src="dungeon.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
